@@ -1,6 +1,7 @@
 /* كود بلاريرز — service worker */
 const CACHE = "cp-v1";
-const SHELL = ["/", "/manifest.webmanifest", "/favicon.svg", "/icons/icon-192.png", "/icons/icon-512.png"];
+const BASE = new URL("./", self.location.href).pathname;
+const SHELL = [BASE, BASE + "manifest.webmanifest", BASE + "favicon.svg", BASE + "icons/icon-192.png", BASE + "icons/icon-512.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -26,16 +27,16 @@ self.addEventListener("fetch", (event) => {
       fetch(req)
         .then((res) => {
           const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put("/", copy)).catch(() => {});
+          caches.open(CACHE).then((c) => c.put(BASE, copy)).catch(() => {});
           return res;
         })
-        .catch(() => caches.match("/").then((r) => r || caches.match(req))),
+        .catch(() => caches.match(BASE).then((r) => r || caches.match(req))),
     );
     return;
   }
 
   // ملفات ثابتة: كاش الأول مع تحديث في الخلفية
-  if (url.pathname.startsWith("/assets/") || url.pathname.startsWith("/icons/") || url.pathname.startsWith("/players/") || url.pathname.startsWith("/img/") || url.pathname === "/favicon.svg") {
+  if (url.pathname.startsWith(BASE + "assets/") || url.pathname.startsWith(BASE + "icons/") || url.pathname.startsWith("/players/") || url.pathname.startsWith("/img/") || url.pathname === BASE + "favicon.svg") {
     event.respondWith(
       caches.match(req).then((cached) => {
         const network = fetch(req)

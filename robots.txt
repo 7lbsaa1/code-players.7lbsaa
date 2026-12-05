@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://7lbsaa1.github.io/code-players.7lbsaa/sitemap.xml
